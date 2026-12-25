@@ -1,0 +1,10 @@
+partdown 3
+part "25 mmボール（目安）" {
+  // rough: stand-in; the true height of the ball is not measured
+  material "Acrylic" (density: 0.00118 g/mm3)
+  color "#b9442f"
+  bought
+  sketch half_plan on xz { half = path([0, -12.5 mm], arc([0, 12.5 mm], through: [12.5 mm, 0])) }
+  ball = revolve(half_plan, axis: y)
+  frame center = place(origin: [-4.5 mm, 28.6 mm, -11.5 mm], z: [0, 0, 1])
+}

@@ -1,0 +1,73 @@
+partdown 3
+part "LP右 上ケース" {
+  material "PLA"
+  color "#cfd6d2"
+  made by print(walls: 3, infill: 20)
+  or made by print, material "PETG"
+
+  param usb_w: length = 13.4 mm in 12..15 mm "USBくぼみの幅"
+  param usb_h: length = 11.6 mm in 11..13 mm "USBくぼみの高さ"
+  param open_x: length = 4.5 mm in 0.7..5.5 mm "ボール開口の中心（右へ動かすほど親指側の隙間が減る）"
+  param open_r: length = 13.5 mm in 12..13.8 mm "ボール開口の半径"
+  param edge_x: length = 31.6 mm in 30..41 mm "コネクタ側の縁の位置"
+  param strip_t: length = 1 mm in 0.8..1.6 mm "コネクタ側へ延ばした部分の厚さ"
+  param pilot_d: length = 1.2 mm in 0.9..1.7 mm "ねじの下穴（M1.4用）"
+  let usb_x = -42.7 mm
+  let usb_floor = 4.25 mm - usb_h / 2
+
+  // Unmodified LP top for the COROPIT sensor from kumamuk-git/roBa (GPL-3.0); the key plate is part of it
+  body = import("top_r_lp_coropit.step")
+
+  // Seat for the separate cover
+  sketch seat_plan on xy(12 mm) { seat = rect(19.4 mm, 23.8 mm, center: [-44.5 mm, 32.7 mm], corner: 0.8 mm) }
+  cover_seat = cut(seat_plan, depth: 4.4 mm)
+  sketch window_plan on xy(12 mm) { window = rect(16.4 mm, 18.8 mm, center: [-44.5 mm, 31.9 mm], corner: 0.8 mm) }
+  cover_window = cut(window_plan, depth: 5.6 mm)
+
+  // why: tested size to grip the magnetic plug; open at the top, and flared so the wall is thin all round
+  sketch usb_plan on xy(30 mm) { room = polygon([[usb_x - usb_w / 2, 42.4 mm], [usb_x + usb_w / 2, 42.4 mm], [usb_x + usb_w / 2 + 4 mm, 50 mm], [usb_x - usb_w / 2 - 4 mm, 50 mm]]) }
+  usb_room = cut(usb_plan, depth: 30 mm - usb_floor)
+
+  // why: the opening moves 10 mm toward the thumb, so the low front wall is thickened there first
+  sketch front_plan on xy(-3 mm) { front = polygon([[-1 mm, -42 mm], [-1 mm, -42.55 mm], [10.4 mm, -44.65 mm], [14 mm, -44.65 mm], [14 mm, -42 mm]]) }
+  front_wall = extrude(front_plan, 2.6 mm)
+  // Same opening as the MX frame, whose fit round the ball case was tried on the real one
+  sketch ball_plan on xy(17 mm) { opening = slot(from: [open_x, -28.6 mm], to: [18 mm, -28.6 mm], width: 2 * open_r) + rect(edge_x - 5 mm, 13.73 mm, center: [(edge_x + 5 mm) / 2, -21.735 mm]) }
+  ball_opening = cut(ball_plan, depth: 19 mm)
+  // Small slope at the rim, so that the case drops in without catching
+  sketch rim_plan on xy(-0.4 mm) { rim = slot(from: [open_x, -28.6 mm], to: [11 mm, -28.6 mm], width: 2 * open_r + 0.8 mm) }
+  opening_rim = cut(rim_plan, depth: 0.8 mm, draft: 35 deg)
+  // rough: closes the 10 mm left by the offset board; thin, because the space over the board there is only 2.2 high
+  sketch strip_plan on xy(3.8 mm) { strip = path([edge_x, -41.6 mm], line([46 mm, -41.6 mm]), line([46 mm, -14.87 mm]), line([edge_x - 3 mm, -14.87 mm]), arc([edge_x, -17.87 mm], through: [edge_x - 0.879 mm, -15.749 mm])) }
+  connector_strip = extrude(strip_plan, strip_t, down: true)
+
+  // Slots for the three tongues of the bottom
+  sketch slot_plan on xy(-0.9 mm) { slots = repeat(rect(3 mm, 12.6 mm), at: [[63.4 mm, -32 mm], [63.4 mm, 3 mm], [63.4 mm, 29 mm]]) }
+  tongue_slots = cut(slot_plan, depth: 1.8 mm)
+
+  // why: thinner screws in the middle of the wall; the first pilot sat too near the inner face and bulged it
+  sketch pilot_plan on xy(1.2 mm) { pilots = repeat(circle(d: pilot_d), at: [[-55.6 mm, 26 mm], [-61.92 mm, -39.85 mm]]) }
+  pilots = cut(pilot_plan, depth: 6 mm)
+  // why: a wider mouth, so the first turn does not burst the edge of the wall
+  sketch mouth_plan on xy(-2.4 mm) { mouths = repeat(circle(d: 1.9 mm), at: [[-55.6 mm, 26 mm], [-61.92 mm, -39.85 mm]]) }
+  pilot_mouths = cut(mouth_plan, depth: 3 mm)
+
+  // Pockets and ledges for the two latches of bottom B; u runs outward through the wall
+  sketch latch_low on place(origin: [-55.15 mm, 0, -1.4 mm], z: [0, 0, 1], x: [-1, 0, 0]) { mouth = rect(2.1 mm, 6.2 mm, center: [-0.45 mm, -4.5 mm]) }
+  latch_mouth = cut(latch_low, depth: 4 mm)
+  sketch latch_high on place(origin: [-55.15 mm, 0, 0.3 mm], z: [0, 0, 1], x: [-1, 0, 0]) { pocket = rect(3.25 mm, 6.2 mm, center: [0.125 mm, -4.5 mm]) }
+  latch_pocket = cut(latch_high, depth: 1.7 mm)
+  sketch thumb_low on place(origin: [-61.5 mm, -39.7 mm, -1.4 mm], z: [0, 0, 1], x: [-0.93969, -0.34202, 0]) { mouth = rect(2.1 mm, 5.2 mm, center: [-0.45 mm, 5.3 mm]) }
+  thumb_mouth = cut(thumb_low, depth: 4 mm)
+  sketch thumb_high on place(origin: [-61.5 mm, -39.7 mm, 0.3 mm], z: [0, 0, 1], x: [-0.93969, -0.34202, 0]) { pocket = rect(3.25 mm, 5.2 mm, center: [0.125 mm, 5.3 mm]) }
+  thumb_pocket = cut(thumb_high, depth: 1.7 mm)
+
+  // Small raised dot, 1.6 wide and 0.5 high: about the least that a 0.4 nozzle prints cleanly; beside the power switch, on its ON side (toward the USB port)
+  sketch dot_plan on yz(-57.3 mm) { dot = circle(d: 1.9 mm, center: [-8.6 mm, 2 mm]) }
+  power_dot = extrude(dot_plan, 0.9 mm, down: true, draft: 20 deg)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame down = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+  // Upright: supports touch only hidden undersides
+  frame print_bed = place(origin: [0, 0, -3 mm], z: [0, 0, -1])
+}
