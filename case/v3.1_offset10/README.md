@@ -12,7 +12,7 @@
 | MX右の上フレーム・プレート・リセットカバー | 試着済み。問題なし |
 | ボトムB（ラッチ） | 1つ前の版で試着済み。現在の版（ピンヘッダーの逃げ、手前のひさし、元のねじ穴の削除）は未印刷 |
 | ボトムA（ねじ） | 試作済み。現在の版は未印刷（ボトムBの予備） |
-| LP右 上ケース | 試作したが、サポートがほぼ全面に付いて剥がしきれず使用不可。印刷しやすい形に見直し中 |
+| LP右 上フレーム・スイッチプレート | 印刷しやすいよう2部品に分割。未印刷（一体の版はサポートを剥がしきれず使用不可） |
 | MX左 ボトム・リセットカバー | 試着済み。はめ込み、リセット、電池の収まりとも問題なし |
 | MX左 上フレーム | 1つ前の版で試着済み。現在の版（受けの溝の天井を45°に変更）は未確認 |
 | MX左 プレート | オリジナルのまま |
@@ -26,9 +26,10 @@
 
 | 部品 | MX右 | LP右 | STEP | 3MF |
 |---|---|---|---|---|
-| 上フレーム | ○ | | `MX_R_top_frame` | あり |
-| スイッチプレート | ○ | | `MX_R_key_plate` | あり |
-| 上ケース（プレート一体） | | ○ | `LP_R_top` | あり |
+| 上フレーム（MX） | ○ | | `MX_R_top_frame` | あり |
+| スイッチプレート（MX） | ○ | | `MX_R_key_plate` | あり |
+| 上フレーム（LP） | | ○ | `LP_R_top_frame` | あり |
+| スイッチプレート（LP） | | ○ | `LP_R_key_plate` | あり |
 | ボトムB（ラッチ） | ○ | ○ | `R_bottom_B_latch` | あり |
 | ボトムA（ねじ・Bの代わり） | ○ | ○ | `R_bottom_A_screw` | なし |
 | リセットカバー | ○ | ○ | `R_reset_cover` | あり |
@@ -51,7 +52,7 @@
 ## 印刷
 
 - 向きは3MFのまま使います（自動の向き調整は使わない）。
-- サポートが必要なのは、MX左右の上フレーム、MX右のプレート、LP右の上ケースです。
+- サポートが必要なのは、MX左右の上フレーム、MX右のプレート、LP右の上フレームです。LP右のプレートは上面を下にして、サポートなしで印刷します。
 - ボトムのリング溝は、天井が宙に渡して印刷されます。荒れる場合はブリッジの流量を上げ、速度を下げると改善しました。
 
 ## src/ の元になるファイル
@@ -61,7 +62,7 @@
 | src | 読み込むSTEP | 出典 |
 |---|---|---|
 | `case_bottom_latch` `case_bottom_screw` | `bottom_r_lp_coropit_1704a8.step` | `case/v3/forLP/forCOROPIT/bottom_R_LP_COROPIT.stp` |
-| `case_top_lp` | `top_r_lp_coropit.step` | `case/v3/forLP/forCOROPIT/top_R_LP_COROPIT.stp` |
+| `case_top_lp`（`key_plate_lp` は同じSTEPの寸法で描き起こし） | `top_r_lp_coropit.step` | `case/v3/forLP/forCOROPIT/top_R_LP_COROPIT.stp` |
 | `key_plate` | `top_r_plate.step` | `case/v3.1/top_R_plate.stp` |
 | `case_top_mx` | `top_r_frame_offset10.step` | `case/v3.1/top_R_frame.stp` を10mmオフセット用に加工したもの（未収録） |
 | `case_top_left` | `top_l_frame.step` | `case/v3.1/top_L_frame.stp` |

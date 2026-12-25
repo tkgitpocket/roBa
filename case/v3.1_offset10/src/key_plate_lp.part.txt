@@ -1,0 +1,58 @@
+partdown 3
+part "LP右 スイッチプレート" {
+  material "PLA"
+  color "#b9bdb8"
+  made by print(walls: 3, infill: 40, supports: false)
+  or made by print, material "PETG"
+
+  param edge_x: length = 31.6 mm in 30..41 mm "コネクタ側の縁の位置"
+  param strip_t: length = 1 mm in 0.8..1.6 mm "コネクタ側へ延ばした部分の厚さ"
+  param behind: length = 1.5 mm in 0..2 mm "ボールケース奥の隙間を埋める量"
+  param key: length = 14.1 mm in 13.8..14.4 mm "スイッチ穴"
+  let top = 3.8 mm
+  let edge_y = -14.87 mm - behind
+
+  // The key plate of the LP top from kumamuk-git/roBa (GPL-3.0), redrawn as a part of its own: same heights and switch holes
+  // Its edge along the walls is that of the MX plate, which fits this frame; the edge by the ball case is `behind` further out
+  // rough: beside the connector it closes the 10 mm left by the offset board
+  sketch outline on xy(1.6 mm) { plate = path([-18.14 mm, -38.56 mm], line([-38.13 mm, -42.1 mm]), line([-56.2 mm, -48.62 mm]), line([-56.84 mm, -48.32 mm]), line([-63.35 mm, -30.42 mm]), line([-63.06 mm, -29.78 mm]), line([-52.72 mm, -26.01 mm]), line([-52.72 mm, -7.55 mm]), line([-53.72 mm, -7.55 mm]), line([-53.72 mm, 19.32 mm]), line([-33.77 mm, 19.32 mm]), line([-33.27 mm, 19.82 mm]), line([-33.27 mm, 43.25 mm]), line([-14.72 mm, 43.25 mm]), line([-14.22 mm, 43.75 mm]), line([-14.22 mm, 45.25 mm]), line([-13.72 mm, 45.75 mm]), line([4.33 mm, 45.75 mm]), line([4.83 mm, 46.25 mm]), line([4.83 mm, 47.75 mm]), line([5.33 mm, 48.25 mm]), line([24.38 mm, 48.25 mm]), line([24.88 mm, 47.75 mm]), line([24.88 mm, 44.05 mm]), line([25.38 mm, 43.55 mm]), line([43.43 mm, 43.55 mm]), line([43.93 mm, 43.05 mm]), line([43.93 mm, 37.05 mm]), line([44.43 mm, 36.55 mm]), line([62.49 mm, 36.55 mm]), line([62.99 mm, 36.05 mm]), line([62.99 mm, -40.15 mm]), line([62.49 mm, -40.65 mm]), line([36.6 mm, -40.65 mm]), line([33.5 mm, -41.2 mm]), line([edge_x, -41.2 mm]), line([edge_x, edge_y - 3 mm]), arc([edge_x - 3 mm, edge_y], through: [edge_x - 0.879 mm, edge_y - 0.879 mm]), line([2.4 mm + 0.6 * behind, edge_y]), line([0.9 mm, -13.4 mm]), line([-12.9 mm, -13.4 mm]), line([-14.82 mm, -14.9 mm]), line([-19.93 mm, -14.9 mm]), line([-21.43 mm, -16.4 mm]), line([-21.43 mm, -19.9 mm])) }
+  plate = extrude(outline, top - 1.6 mm)
+
+  // why: the switches clip under 1.2 of plate; what stays 2.2 thick (thumb keys, ball side and a foot along the walls) stands on the board
+  sketch thin_plan on xy(2.6 mm) { thin = polygon([[61.2 mm, -39 mm], [61.2 mm, 35.1 mm], [42.2 mm, 35.1 mm], [42.2 mm, 42.05 mm], [23.4 mm, 42.05 mm], [23.4 mm, 46.65 mm], [6.4 mm, 46.65 mm], [6.4 mm, 44.25 mm], [-12.6 mm, 44.25 mm], [-12.6 mm, 41.85 mm], [-31.9 mm, 41.85 mm], [-31.9 mm, 18 mm], [-50.8 mm, 18 mm], [-50.8 mm, -9 mm], [-49.2 mm, -16.2 mm], [-35.3 mm, -16.2 mm], [-35.3 mm, -12.39 mm], [-16 mm, -12.39 mm], [-15.05 mm, -11.41 mm], [23.07 mm, -11.41 mm], [25.07 mm, -13.4 mm], [38.5 mm, -13.87 mm], [42.8 mm, -15.6 mm], [44.54 mm, -19.89 mm], [44.54 mm, -39 mm]]) }
+  thin = cut(thin_plan, depth: 2 mm)
+  // Clear of the power switch
+  sketch switch_plan on xy(3.2 mm) { room = rect(5 mm, 8.95 mm, center: [-51.7 mm, -14.625 mm]) }
+  switch_room = cut(switch_plan, depth: 2 mm)
+  // Clear of the controller board, whose edge stood 0.12 inside this one
+  sketch board_plan on xy(3 mm) { room = rect(20.6 mm, 1.4 mm, center: [-43.2 mm, 19.7 mm]) }
+  board_room = cut(board_plan, depth: 2 mm)
+  // Clear of the connector: the space over the board there is only 2.2 high
+  sketch strip_plan on xy(top - strip_t) { strip = path([edge_x - 2 mm, -45 mm], line([41.62 mm, -45 mm]), line([41.62 mm, -23.64 mm]), arc([33.62 mm, -15.64 mm], through: [39.277 mm, -17.983 mm]), line([edge_x - 2 mm, -15.64 mm])) }
+  strip_room = cut(strip_plan, depth: 3 mm)
+  // why: the solder of the seven joints stands 0.6 to 1.0 above the board, so the strip is hollowed over that row
+  sketch solder_plan on xy(top - strip_t + 0.3 mm) { row = rect(5.6 mm, 21 mm, center: [36.9 mm, -28.6 mm], corner: 1 mm) }
+  solder_room = cut(solder_plan, depth: 3 mm)
+  // why: about 2 was still open beside the ball case on the printed one; the edge that closes it stays above the board edge
+  sketch behind_plan on xy(2.6 mm) { under = rect(edge_x - 1 mm, 5 mm, center: [(edge_x - 1 mm) / 2, -17.37 mm]) }
+  behind_room = cut(behind_plan, depth: 2 mm)
+
+  sketch key_plan on xy(5 mm) { keys = repeat(rect(key, key), at: [[-23.3 mm, -4.66 mm], [-4.25 mm, -2.28 mm], [52.9 mm, -30.38 mm], [33.85 mm, -4.66 mm], [52.9 mm, -11.33 mm], [-42.35 mm, 9.62 mm], [-23.3 mm, 14.39 mm], [-4.25 mm, 16.77 mm], [-23.3 mm, 33.44 mm], [-4.25 mm, 35.82 mm], [14.8 mm, 0.1 mm], [14.8 mm, 19.15 mm], [52.9 mm, 7.72 mm], [33.85 mm, 14.39 mm], [14.8 mm, 38.2 mm], [33.85 mm, 33.44 mm], [52.9 mm, 26.77 mm], [-42.35 mm, -9.43 mm]]) }
+  key_holes = cut(key_plan, depth: 5 mm)
+  sketch thumb_plan on xy(5 mm) { thumbs = polygon([[-59.9 mm, -31.86 mm], [-55.08 mm, -45.1 mm], [-41.83 mm, -40.28 mm], [-46.65 mm, -27.03 mm]]) + polygon([[-21.65 mm, -36.02 mm], [-24.11 mm, -22.14 mm], [-38 mm, -24.59 mm], [-35.54 mm, -38.47 mm]]) }
+  thumb_holes = cut(thumb_plan, depth: 5 mm)
+
+  // Four ridges that click into the notches of the frame, as on the MX plate
+  sketch ridge_plan_a on xz(20.52 mm) { ridge = polygon([[62.4 mm, 3.6 mm], [63.39 mm, 3.6 mm], [63.89 mm, 3.1 mm], [63.39 mm, 2.6 mm], [62.4 mm, 2.6 mm]]) }
+  ridge_a = extrude(ridge_plan_a, 5 mm, down: true)
+  sketch ridge_plan_b on xz(-17.58 mm) { ridge = polygon([[62.4 mm, 3.6 mm], [63.39 mm, 3.6 mm], [63.89 mm, 3.1 mm], [63.39 mm, 2.6 mm], [62.4 mm, 2.6 mm]]) }
+  ridge_b = extrude(ridge_plan_b, 5 mm, down: true)
+  sketch ridge_plan_c on yz(17.35 mm) { ridge = polygon([[47.8 mm, 3.6 mm], [48.65 mm, 3.6 mm], [49.15 mm, 3.1 mm], [48.65 mm, 2.6 mm], [47.8 mm, 2.6 mm]]) }
+  ridge_c = extrude(ridge_plan_c, 5 mm, down: true)
+  sketch ridge_plan_d on place(origin: [-25.6 mm, -39.883 mm, 0], z: [0.9848, 0.1736, 0], x: [0.1736, -0.9848, 0]) { ridge = polygon([[-0.6 mm, -3.6 mm], [0.4 mm, -3.6 mm], [0.9 mm, -3.1 mm], [0.4 mm, -2.6 mm], [-0.6 mm, -2.6 mm]]) }
+  ridge_d = extrude(ridge_plan_d, 5 mm, down: true)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+  // The flat top lies on the bed: no support anywhere
+  frame print_bed = place(origin: [0, 0, 3.8 mm], z: [0, 0, 1])
+}

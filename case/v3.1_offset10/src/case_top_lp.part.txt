@@ -1,5 +1,5 @@
 partdown 3
-part "LP右 上ケース" {
+part "LP右 上フレーム" {
   material "PLA"
   color "#cfd6d2"
   made by print(walls: 3, infill: 20)
@@ -9,14 +9,28 @@ part "LP右 上ケース" {
   param usb_h: length = 11.6 mm in 11..13 mm "USBくぼみの高さ"
   param open_x: length = 4.5 mm in 0.7..5.5 mm "ボール開口の中心（右へ動かすほど親指側の隙間が減る）"
   param open_r: length = 13.5 mm in 12..13.8 mm "ボール開口の半径"
-  param edge_x: length = 31.6 mm in 30..41 mm "コネクタ側の縁の位置"
-  param strip_t: length = 1 mm in 0.8..1.6 mm "コネクタ側へ延ばした部分の厚さ"
   param pilot_d: length = 1.2 mm in 0.9..1.7 mm "ねじの下穴（M1.4用）"
   let usb_x = -42.7 mm
   let usb_floor = 4.25 mm - usb_h / 2
 
-  // Unmodified LP top for the COROPIT sensor from kumamuk-git/roBa (GPL-3.0); the key plate is part of it
+  // LP top for the COROPIT sensor from kumamuk-git/roBa (GPL-3.0); its key plate is taken out below and is now a part of its own
   body = import("top_r_lp_coropit.step")
+
+  // why: in one piece the plate hung in the air whichever way it was printed, and its support could not be peeled off
+  sketch room_plan on xy(3.85 mm) { room = polygon([[63.24 mm, 36.8 mm], [44.18 mm, 36.8 mm], [44.18 mm, 43.8 mm], [25.13 mm, 43.8 mm], [25.13 mm, 48.5 mm], [4.58 mm, 48.5 mm], [4.58 mm, 46 mm], [-14.47 mm, 46 mm], [-14.47 mm, 43.5 mm], [-33.52 mm, 43.5 mm], [-33.52 mm, 41.5 mm], [-53.97 mm, 41.5 mm], [-53.97 mm, -26.45 mm], [-63.25 mm, -29.85 mm], [-63.65 mm, -30.5 mm], [-57.05 mm, -48.5 mm], [-56.4 mm, -48.95 mm], [-38.09 mm, -42.35 mm], [-17 mm, -38.62 mm], [36 mm, -38.62 mm], [36 mm, -40.9 mm], [63.24 mm, -40.9 mm]]) }
+  plate_room = cut(room_plan, depth: 2.25 mm)
+  // The left wall hangs over the plate and holds it down; sloped, so that it prints without support
+  sketch lip_plan on xz(19.3 mm) { lip = polygon([[-53.97 mm, 3.7 mm], [-53.97 mm, 3.85 mm], [-53.2 mm, 3.85 mm], [-52.6 mm, 4.45 mm], [-52.6 mm, 3.7 mm]]) }
+  left_lip = cut(lip_plan, depth: 45.4 mm)
+  // Notches for the four ridges of the plate, sized as on the MX frame; each has a ramp up from the open side
+  sketch notch_plan_a on xz(21.52 mm) { notch = polygon([[63 mm, -3.1 mm], [63.24 mm, -3 mm], [63.99 mm, 2.6 mm], [63.99 mm, 3.6 mm], [63 mm, 3.6 mm]]) }
+  notch_a = cut(notch_plan_a, depth: 7 mm)
+  sketch notch_plan_b on xz(-16.58 mm) { notch = polygon([[63 mm, -3.1 mm], [63.24 mm, -3 mm], [63.99 mm, 2.6 mm], [63.99 mm, 3.6 mm], [63 mm, 3.6 mm]]) }
+  notch_b = cut(notch_plan_b, depth: 7 mm)
+  sketch notch_plan_c on yz(17.65 mm) { notch = polygon([[48.3 mm, -3.1 mm], [48.5 mm, -3 mm], [49.25 mm, 2.6 mm], [49.25 mm, 3.6 mm], [48.3 mm, 3.6 mm]]) }
+  notch_c = cut(notch_plan_c, depth: 5.6 mm)
+  sketch notch_plan_d on place(origin: [-25.3 mm, -39.83 mm, 0], z: [0.9848, 0.1736, 0], x: [0.1736, -0.9848, 0]) { notch = polygon([[0, 3.1 mm], [0.25 mm, 3 mm], [1 mm, -2.6 mm], [1 mm, -3.6 mm], [0, -3.6 mm]]) }
+  notch_d = cut(notch_plan_d, depth: 5.6 mm)
 
   // Seat for the separate cover
   sketch seat_plan on xy(12 mm) { seat = rect(19.4 mm, 23.8 mm, center: [-44.5 mm, 32.7 mm], corner: 0.8 mm) }
@@ -28,23 +42,22 @@ part "LP右 上ケース" {
   sketch usb_plan on xy(30 mm) { room = polygon([[usb_x - usb_w / 2, 42.4 mm], [usb_x + usb_w / 2, 42.4 mm], [usb_x + usb_w / 2 + 4 mm, 50 mm], [usb_x - usb_w / 2 - 4 mm, 50 mm]]) }
   usb_room = cut(usb_plan, depth: 30 mm - usb_floor)
 
+  // why: the plate goes in from below, past the low shelf, so the shelf ends 0.2 short of it, as on the MX frame
+  sketch pass_plan on xy(3 mm) { pass = polygon([[-17.94 mm, -38.53 mm], [-21.23 mm, -19.87 mm], [-21.23 mm, -16.48 mm], [-19.85 mm, -15.1 mm], [-14.75 mm, -15.1 mm], [-12.83 mm, -13.6 mm], [0.85 mm, -13.6 mm], [3.6 mm, -17 mm], [44 mm, -17 mm], [44 mm, -9 mm], [-24 mm, -9 mm], [-24 mm, -39.8 mm], [-18 mm, -38.74 mm]]) }
+  plate_pass = cut(pass_plan, depth: 7 mm)
+  // Curb that closes the 2 mm between the shelf and the plate
+  sketch curb_plan on xy(-1 mm) { curb = polygon([[-17.94 mm, -38.53 mm], [-21.23 mm, -19.87 mm], [-21.23 mm, -16.48 mm], [-19.85 mm, -15.1 mm], [-14.75 mm, -15.1 mm], [-12.83 mm, -13.6 mm], [0.5 mm, -13.6 mm], [0.5 mm, -14.6 mm], [-13.2 mm, -14.6 mm], [-15.1 mm, -16.1 mm], [-19.45 mm, -16.1 mm], [-20.23 mm, -16.9 mm], [-20.23 mm, -19.8 mm], [-17.1 mm, -38.4 mm], [-17.1 mm, -40.5 mm], [-18.2 mm, -40.5 mm]]) }
+  curb = extrude(curb_plan, 3.6 mm)
+
   // why: the opening moves 10 mm toward the thumb, so the low front wall is thickened there first
   sketch front_plan on xy(-3 mm) { front = polygon([[-1 mm, -42 mm], [-1 mm, -42.55 mm], [10.4 mm, -44.65 mm], [14 mm, -44.65 mm], [14 mm, -42 mm]]) }
   front_wall = extrude(front_plan, 2.6 mm)
   // Same opening as the MX frame, whose fit round the ball case was tried on the real one
-  sketch ball_plan on xy(17 mm) { opening = slot(from: [open_x, -28.6 mm], to: [18 mm, -28.6 mm], width: 2 * open_r) + rect(edge_x - 5 mm, 13.73 mm, center: [(edge_x + 5 mm) / 2, -21.735 mm]) }
+  sketch ball_plan on xy(17 mm) { opening = slot(from: [open_x, -28.6 mm], to: [18 mm, -28.6 mm], width: 2 * open_r) }
   ball_opening = cut(ball_plan, depth: 19 mm)
   // Small slope at the rim, so that the case drops in without catching
   sketch rim_plan on xy(-0.4 mm) { rim = slot(from: [open_x, -28.6 mm], to: [11 mm, -28.6 mm], width: 2 * open_r + 0.8 mm) }
   opening_rim = cut(rim_plan, depth: 0.8 mm, draft: 35 deg)
-  // rough: closes the 10 mm left by the offset board; thin, because the space over the board there is only 2.2 high
-  sketch strip_plan on xy(3.8 mm) { strip = path([edge_x, -41.6 mm], line([46 mm, -41.6 mm]), line([46 mm, -14.87 mm]), line([edge_x - 3 mm, -14.87 mm]), arc([edge_x, -17.87 mm], through: [edge_x - 0.879 mm, -15.749 mm])) }
-  connector_strip = extrude(strip_plan, strip_t, down: true)
-
-  // why: the solder of the seven joints stands 0.6 to 1.0 above the board, so the strip is hollowed over that row
-  sketch solder_plan on place(origin: [0, 0, 3.8 mm - strip_t], z: [0, 0, -1], x: [1, 0, 0]) { row = rect(5.6 mm, 21 mm, center: [36.9 mm, 28.6 mm], corner: 1 mm) }
-  solder_room = cut(solder_plan, depth: 0.3 mm)
-
   // Slots for the three tongues of the bottom
   // why: a 45 degree roof prints without support, which is hard to get out of a slot
   sketch slot_plan_front on xz(38.3 mm) { slot = polygon([[64.9 mm, -2.7 mm], [64.9 mm, -0.9 mm], [61.9 mm, 2.1 mm], [61.9 mm, -2.7 mm]]) }
@@ -77,6 +90,6 @@ part "LP右 上ケース" {
 
   frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
   frame down = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
-  // Upright: supports touch only hidden undersides
+  // Upright, like the MX frame: support only under the roof edge by the controller and the low shelf by the ball
   frame print_bed = place(origin: [0, 0, -3 mm], z: [0, 0, -1])
 }

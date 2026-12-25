@@ -9,6 +9,7 @@ assembly "roBa ケース（MX左・MX右・LP右）" {
   use metal_ring = part("metal_ring.part")
   // The low profile case stands beside the MX one; it takes the same bottom and cover
   use lp_top = part("case_top_lp.part")
+  use lp_plate = part("key_plate_lp.part")
   use lp_bottom = part("case_bottom_latch.part")
   use lp_cover = part("reset_cover.part")
   use lp_xiao = part("xiao.part")
@@ -17,6 +18,7 @@ assembly "roBa ケース（MX左・MX右・LP右）" {
   frame lp_place = place(origin: [150 mm, 0, 0], z: [0, 0, 1])
   joint lp_stand = fixed(lp_place, lp_top.base, same_way: true)
   joint lp_open = prismatic(lp_top.down, lp_bottom.down, limit: 0..30 mm, at: 0, same_way: true)
+  joint lp_plate_joint = fixed(lp_top.base, lp_plate.base, same_way: true)
   joint lp_cover_joint = fixed(lp_top.base, lp_cover.base, same_way: true)
   joint lp_xiao_joint = fixed(lp_top.base, lp_xiao.base, same_way: true)
   joint lp_ball_joint = fixed(lp_top.base, lp_ball.center, same_way: true)

@@ -12,6 +12,7 @@ part "MX右 ボトム（ねじ）" {
   param solder_depth: length = 1.6 mm in 0.5..2 mm "ピンヘッダーとはんだの逃げの深さ"
   param rim_gap: length = 0.4 mm in 0..1 mm "縁と基板のすき間"
   param drop: length = 1.2 mm in 0..2 mm "底を下げる量（電池の余裕）"
+  param bay_w: length = 25.7 mm in 22.7..26.7 mm "電池スペースの横幅"
   let slope = 0.07
   let floor0 = -7.68 mm - drop * 1.0024
 
@@ -20,8 +21,9 @@ part "MX右 ボトム（ねじ）" {
   // why: the battery is 5.9 thick plus about 0.5 of tape, so the floor goes down to keep it off the switch sockets
   lower_floor = offset(body.near([0, 0, -7.68 mm]), by: drop)
   // Shallow bay for the battery and its tape; flat, so the tape sticks
+  // why: 22.7 left too little beside the battery to tape it down; the outer edge already meets the wall, so the room comes from the middle
   frame inner_floor = place(origin: [0, 0, -6.17 mm], z: [-slope, 0, 1], x: [1, 0, slope])
-  sketch bay_plan on inner_floor { bay = rect(22.7 mm, 64 mm, center: [-37.6 mm, 3.5 mm], corner: 2 mm) }
+  sketch bay_plan on inner_floor { bay = rect(bay_w, 64 mm, center: [-48.95 mm + bay_w / 2, 3.5 mm], corner: 2 mm) }
   battery_bay = cut(bay_plan, depth: drop - 0.2 mm)
 
   // why: the original rim touches the circuit board, so solder there lifts the case; the ears set the height instead
