@@ -23,6 +23,18 @@ part "MX左 上フレーム" {
   sketch window_plan on xy(12 mm) { window = rect(17.4 mm, 18.8 mm, center: [43.8 mm, 32.05 mm], corner: 0.8 mm) }
   cover_window = cut(window_plan, depth: 5.6 mm)
 
+  // why: the ledge round the window began in open air and its first lines drooped; the slopes below carry it from the walls at 45 degrees
+  sketch slope_outer_plan on xz(-41.75 mm) { slope = polygon([[54 mm, 6.8 mm], [52.7 mm, 6.8 mm], [52.5 mm, 6.6 mm], [53.82 mm, 5.28 mm], [54 mm, 5.28 mm]]) }
+  slope_outer = extrude(slope_outer_plan, 22.2 mm)
+  sketch slope_front_plan on yz(34.3 mm) { slope = polygon([[19.47 mm, 6.8 mm], [22.45 mm, 6.8 mm], [22.65 mm, 6.6 mm], [21.35 mm, 5.3 mm], [19.47 mm, 5.3 mm]]) }
+  slope_front = extrude(slope_front_plan, 19.6 mm)
+  // The key plate lies right under this side, so here the slope is cut upward into the ledge
+  sketch slope_key_plan on xz(-22.6 mm) { slope = polygon([[34.3 mm, 6.5 mm], [34.3 mm, 6.6 mm], [35.1 mm, 7.4 mm], [35.3 mm, 7.4 mm], [35.3 mm, 6.5 mm]]) }
+  slope_key = cut(slope_key_plan, depth: 18.95 mm)
+  // Flat again where the hooks and the snap of the cover catch: short gaps that bridge from slope to slope
+  sketch catch_plan on xy(6.6 mm) { catches = rect(6 mm, 1.4 mm, center: [39 mm, 22.05 mm]) + rect(6 mm, 1.4 mm, center: [47 mm, 22.05 mm]) + rect(1.42 mm, 5.5 mm, center: [53.11 mm, 37.9 mm]) }
+  catch_room = cut(catch_plan, depth: 2.4 mm)
+
   // why: size tried on the right side to grip the magnetic plug; open at the top, and flared so the wall is thin all round
   sketch usb_plan on xy(30 mm) { room = polygon([[usb_x - usb_w / 2, 42.4 mm], [usb_x + usb_w / 2, 42.4 mm], [usb_x + usb_w / 2 + 4 mm, 50 mm], [usb_x - usb_w / 2 - 4 mm, 50 mm]]) }
   usb_room = cut(usb_plan, depth: 30 mm - usb_floor)

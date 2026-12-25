@@ -1,0 +1,84 @@
+partdown 3
+part "LP左 上フレーム" {
+  material "PLA"
+  color "#cfd6d2"
+  made by print(walls: 3, infill: 20)
+  or made by print, material "PETG"
+
+  param usb_w: length = 13.4 mm in 12..15 mm "USBくぼみの幅"
+  param usb_h: length = 11.6 mm in 11..13 mm "USBくぼみの高さ"
+  let usb_x = 42.5 mm
+  let usb_floor = 4.25 mm - usb_h / 2
+
+  // Left LP top from kumamuk-git/roBa (GPL-3.0); its key plate is taken out below and is now a part of its own, as on the right
+  body = import("top_l_lp.step")
+
+  // why: in one piece the plate hung in the air whichever way it was printed, and its support could not be peeled off
+  sketch room_plan on xy(3.85 mm) { room = polygon([[-25.31 mm, 48.68 mm], [-4.7 mm, 48.68 mm], [-4.7 mm, 46.18 mm], [14.35 mm, 46.18 mm], [14.35 mm, 43.68 mm], [33.4 mm, 43.68 mm], [33.4 mm, 41.68 mm], [53.85 mm, 41.68 mm], [53.85 mm, -26.019 mm], [63.738 mm, -29.632 mm], [56.957 mm, -48.265 mm], [56.667 mm, -48.637 mm], [56.098 mm, -48.761 mm], [36.593 mm, -41.959 mm], [16.978 mm, -38.78 mm], [-2.26 mm, -38.78 mm], [-2.26 mm, -29.08 mm], [-23.75 mm, -29.08 mm], [-23.75 mm, -33.78 mm], [-42.8 mm, -33.78 mm], [-42.8 mm, -40.78 mm], [-63.41 mm, -40.78 mm], [-63.41 mm, 36.98 mm], [-44.36 mm, 36.98 mm], [-44.36 mm, 43.98 mm], [-25.31 mm, 43.98 mm]]) }
+  plate_room = cut(room_plan, depth: 2.25 mm)
+  // The rib that carried the old plate goes too; the new plate has a foot there instead
+  sketch rib_plan on xy(2 mm) { rib = rect(3.4 mm, 14.65 mm, center: [-3.63 mm, -21.725 mm]) }
+  old_rib = cut(rib_plan, depth: 4 mm)
+  // The outer wall hangs over the plate and holds it down; sloped, so that it prints without support
+  sketch lip_plan on xz(25.5 mm) { lip = polygon([[53.82 mm, 3.7 mm], [53.82 mm, 3.85 mm], [53.05 mm, 3.85 mm], [52.45 mm, 4.45 mm], [52.45 mm, 3.7 mm]]) }
+  outer_lip = cut(lip_plan, depth: 26.1 mm)
+  // Notches for the five ridges of the plate, placed as on the MX frame; each has a ramp up from the open side
+  sketch notch_plan_a on xz(24.36 mm) { notch = polygon([[-63.1 mm, -3.1 mm], [-63.38 mm, -3 mm], [-64.13 mm, 2.6 mm], [-64.13 mm, 3.6 mm], [-63.1 mm, 3.6 mm]]) }
+  notch_a = cut(notch_plan_a, depth: 7 mm)
+  sketch notch_plan_b on xz(-13.75 mm) { notch = polygon([[-63.1 mm, -3.1 mm], [-63.38 mm, -3 mm], [-64.13 mm, 2.6 mm], [-64.13 mm, 3.6 mm], [-63.1 mm, 3.6 mm]]) }
+  notch_b = cut(notch_plan_b, depth: 7 mm)
+  sketch notch_plan_c on yz(-12.2 mm) { notch = polygon([[48.4 mm, -3.1 mm], [48.65 mm, -3 mm], [49.4 mm, 2.6 mm], [49.4 mm, 3.6 mm], [48.4 mm, 3.6 mm]]) }
+  notch_c = cut(notch_plan_c, depth: 5.6 mm)
+  sketch notch_plan_d on place(origin: [30.134 mm, -40.633 mm, 0], z: [0.9871, -0.1599, 0], x: [-0.1599, -0.9871, 0]) { notch = polygon([[-0.3 mm, 3.6 mm], [0.12 mm, 3.6 mm], [1 mm, -2.6 mm], [1 mm, -3.6 mm], [-0.3 mm, -3.6 mm]]) }
+  notch_d = cut(notch_plan_d, depth: 5.6 mm)
+  sketch notch_plan_e on yz(-9.96 mm) { notch = polygon([[-28.8 mm, -3.1 mm], [-29.05 mm, -3 mm], [-29.8 mm, 2.6 mm], [-29.8 mm, 3.6 mm], [-28.8 mm, 3.6 mm]]) }
+  notch_e = cut(notch_plan_e, depth: 5.6 mm)
+
+  // Seat for the separate cover; the reset button is close to the key side here
+  sketch seat_plan on xy(12 mm) { seat = rect(19.4 mm, 23.8 mm, center: [44.3 mm, 32.85 mm], corner: 0.8 mm) }
+  cover_seat = cut(seat_plan, depth: 4.4 mm)
+  sketch window_plan on xy(12 mm) { window = rect(17.4 mm, 18.8 mm, center: [43.8 mm, 32.05 mm], corner: 0.8 mm) }
+  cover_window = cut(window_plan, depth: 5.6 mm)
+
+  // why: the ledge round the window began in open air and its first lines drooped; the slopes below carry it from the walls at 45 degrees
+  sketch slope_outer_plan on xz(-41.75 mm) { slope = polygon([[54 mm, 6.8 mm], [52.7 mm, 6.8 mm], [52.5 mm, 6.6 mm], [53.82 mm, 5.28 mm], [54 mm, 5.28 mm]]) }
+  slope_outer = extrude(slope_outer_plan, 22.2 mm)
+  sketch slope_front_plan on yz(33.62 mm) { slope = polygon([[19.47 mm, 6.8 mm], [22.45 mm, 6.8 mm], [22.65 mm, 6.6 mm], [21.35 mm, 5.3 mm], [19.47 mm, 5.3 mm]]) }
+  slope_front = extrude(slope_front_plan, 20.3 mm)
+  sketch slope_key_plan on xz(-41.75 mm) { slope = polygon([[33.9 mm, 6.8 mm], [34.9 mm, 6.8 mm], [35.1 mm, 6.6 mm], [34.11 mm, 5.61 mm], [33.9 mm, 5.61 mm]]) }
+  slope_key = extrude(slope_key_plan, 21.78 mm)
+  // Flat again where the hooks and the snap of the cover catch: short gaps that bridge from slope to slope
+  sketch catch_plan on xy(6.6 mm) { catches = rect(6 mm, 1.4 mm, center: [39 mm, 22.05 mm]) + rect(6 mm, 1.4 mm, center: [47 mm, 22.05 mm]) + rect(1.42 mm, 5.5 mm, center: [53.11 mm, 37.9 mm]) }
+  catch_room = cut(catch_plan, depth: 2.4 mm)
+
+  // why: size tried on the right side to grip the magnetic plug; open at the top, and flared so the wall is thin all round
+  sketch usb_plan on xy(30 mm) { room = polygon([[usb_x - usb_w / 2, 42.4 mm], [usb_x + usb_w / 2, 42.4 mm], [usb_x + usb_w / 2 + 4 mm, 50 mm], [usb_x - usb_w / 2 - 4 mm, 50 mm]]) }
+  usb_room = cut(usb_plan, depth: 30 mm - usb_floor)
+
+  // Slots for the three tongues of the bottom
+  // why: support stuck in a flat-roofed slot could not be got out; a 45 degree roof prints without any, and the lip below is now about 0.6 thick instead of 0.3
+  sketch slot_plan_front on xz(28.2 mm) { slot = polygon([[-65.05 mm, -2.35 mm], [-65.05 mm, -0.9 mm], [-62.05 mm, 2.1 mm], [-62.05 mm, -2.72 mm], [-63.38 mm, -2.72 mm], [-63.75 mm, -2.35 mm]]) }
+  tongue_slot_front = cut(slot_plan_front, depth: 10 mm)
+  sketch slot_plan_middle on xz(10.2 mm) { slot = polygon([[-65.05 mm, -2.35 mm], [-65.05 mm, -0.9 mm], [-62.05 mm, 2.1 mm], [-62.05 mm, -2.72 mm], [-63.38 mm, -2.72 mm], [-63.75 mm, -2.35 mm]]) }
+  tongue_slot_middle = cut(slot_plan_middle, depth: 10 mm)
+  sketch slot_plan_back on xz(-26.2 mm) { slot = polygon([[-65.05 mm, -2.35 mm], [-65.05 mm, -0.9 mm], [-62.05 mm, 2.1 mm], [-62.05 mm, -2.72 mm], [-63.38 mm, -2.72 mm], [-63.75 mm, -2.35 mm]]) }
+  tongue_slot_back = cut(slot_plan_back, depth: 10 mm)
+
+  // Pockets and ledges for the two latches of the bottom; u runs outward through the wall
+  sketch latch_low on place(origin: [55 mm, 0, -1.4 mm], z: [0, 0, 1], x: [1, 0, 0]) { mouth = rect(2.1 mm, 6.2 mm, center: [-0.45 mm, 4.65 mm]) }
+  latch_mouth = cut(latch_low, depth: 4 mm)
+  sketch latch_high on place(origin: [55 mm, 0, 0.3 mm], z: [0, 0, 1], x: [1, 0, 0]) { pocket = rect(3.25 mm, 6.2 mm, center: [0.125 mm, 4.65 mm]) }
+  latch_pocket = cut(latch_high, depth: 1.7 mm)
+  sketch thumb_low on place(origin: [61.35 mm, -39.55 mm, -1.4 mm], z: [0, 0, 1], x: [0.93969, -0.34202, 0]) { mouth = rect(2.1 mm, 5.2 mm, center: [-0.45 mm, -5.3 mm]) }
+  thumb_mouth = cut(thumb_low, depth: 4 mm)
+  sketch thumb_high on place(origin: [61.35 mm, -39.55 mm, 0.3 mm], z: [0, 0, 1], x: [0.93969, -0.34202, 0]) { pocket = rect(3.25 mm, 5.2 mm, center: [0.125 mm, -5.3 mm]) }
+  thumb_pocket = cut(thumb_high, depth: 1.7 mm)
+
+  // Small raised dot beside the power switch, on its ON side (toward the USB port)
+  sketch dot_plan on yz(57.15 mm) { dot = circle(d: 1.9 mm, center: [-8.6 mm, 2 mm]) }
+  power_dot = extrude(dot_plan, 0.9 mm, draft: 20 deg)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame down = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, -3 mm], z: [0, 0, -1])
+}

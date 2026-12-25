@@ -1,0 +1,49 @@
+partdown 3
+part "LP左 スイッチプレート" {
+  material "PLA"
+  color "#b9bdb8"
+  made by print(walls: 3, infill: 40, supports: false)
+  or made by print, material "PETG"
+
+  param key: length = 14.1 mm in 13.8..14.4 mm "スイッチ穴"
+  let top = 3.8 mm
+
+  // The key plate of the left LP top from kumamuk-git/roBa (GPL-3.0), redrawn as a part of its own: same heights and switch holes
+  // Its edge along the walls is that of the left MX plate; the opening beside the controller is the original one
+  sketch outline on xy(1.6 mm) { plate = polygon([[-1.98 mm, -38 mm], [-1.98 mm, -28.8 mm], [-23.53 mm, -28.8 mm], [-24.03 mm, -29.3 mm], [-24.03 mm, -33 mm], [-24.53 mm, -33.5 mm], [-42.58 mm, -33.5 mm], [-43.08 mm, -34 mm], [-43.08 mm, -40 mm], [-43.58 mm, -40.5 mm], [-62.63 mm, -40.5 mm], [-63.13 mm, -40 mm], [-63.13 mm, 36.2 mm], [-62.63 mm, 36.7 mm], [-44.58 mm, 36.7 mm], [-44.08 mm, 37.2 mm], [-44.08 mm, 43.2 mm], [-43.58 mm, 43.7 mm], [-25.53 mm, 43.7 mm], [-25.03 mm, 44.2 mm], [-25.03 mm, 47.9 mm], [-24.53 mm, 48.4 mm], [-5.48 mm, 48.4 mm], [-4.98 mm, 47.9 mm], [-4.98 mm, 46.4 mm], [-4.48 mm, 45.9 mm], [13.57 mm, 45.9 mm], [14.07 mm, 45.4 mm], [14.07 mm, 43.9 mm], [14.57 mm, 43.4 mm], [32.62 mm, 43.4 mm], [33.12 mm, 42.9 mm], [33.12 mm, 19.2 mm], [32.11 mm, 19.2 mm], [32.11 mm, 1.02 mm], [32.61 mm, 0.52 mm], [53.57 mm, 0.52 mm], [53.57 mm, -26.22 mm], [62.91 mm, -29.62 mm], [63.21 mm, -30.27 mm], [56.68 mm, -48.18 mm], [56.06 mm, -48.46 mm], [36.6 mm, -41.68 mm], [17.02 mm, -38.5 mm], [-1.48 mm, -38.5 mm]]) }
+  plate = extrude(outline, top - 1.6 mm)
+
+  // why: five small tabs inside the mouth of the frame, which hold the bottom, stand 0.75 in the way of the plate; a shallow recess lets it pass them more easily
+  sketch pass_plan on xy(5 mm) { recesses = rect(5.6 mm, 0.5 mm, center: [-36.15 mm, 43.7 mm]) + rect(5.6 mm, 0.5 mm, center: [25.2 mm, 43.4 mm]) + rect(5.6 mm, 0.5 mm, center: [-33.74 mm, -33.5 mm]) + rect(5.6 mm, 0.5 mm, center: [6.66 mm, -38.5 mm]) + polygon([[44.788 mm, -44.268 mm], [50.076 mm, -46.111 mm], [49.863 mm, -46.724 mm], [44.574 mm, -44.882 mm]]) }
+  // Bevel on the edge that goes in first; the first printed layer also spreads a little there
+  lead_in = chamfer(edges(plate.top, plate.near([-63.130 mm, 0.000 mm, 2.5 mm]) + plate.near([-53.000 mm, 36.700 mm, 2.5 mm]) + plate.near([-34.000 mm, 43.700 mm, 2.5 mm]) + plate.near([-20.000 mm, 48.400 mm, 2.5 mm]) + plate.near([5.000 mm, 45.900 mm, 2.5 mm]) + plate.near([24.000 mm, 43.400 mm, 2.5 mm]) + plate.near([-53.000 mm, -40.500 mm, 2.5 mm]) + plate.near([-33.000 mm, -33.500 mm, 2.5 mm]) + plate.near([-20.000 mm, -28.800 mm, 2.5 mm]) + plate.near([8.000 mm, -38.500 mm, 2.5 mm]) + plate.near([22.000 mm, -39.309 mm, 2.5 mm]) + plate.near([42.000 mm, -43.561 mm, 2.5 mm])), 0.4 mm, run_on: false)
+  tab_pass = cut(pass_plan, depth: 5 mm)
+
+  // why: the switches clip under 1.2 of plate; a 2.2 foot along the walls, and one where the old rib was, stands on the board
+  sketch thin_plan on xy(2.6 mm) { thin = polygon([[-61.43 mm, 35 mm], [-43.876 mm, 35 mm], [-42.38 mm, 36.496 mm], [-42.38 mm, 42 mm], [-24.826 mm, 42 mm], [-23.33 mm, 43.496 mm], [-23.33 mm, 46.7 mm], [-6.68 mm, 46.7 mm], [-6.68 mm, 45.696 mm], [-5.184 mm, 44.2 mm], [12.37 mm, 44.2 mm], [12.37 mm, 43.196 mm], [13.866 mm, 41.7 mm], [33.7 mm, 41.7 mm], [33.7 mm, 43.3 mm], [54.3 mm, 43.3 mm], [54.3 mm, 2.1 mm], [51.87 mm, 2.1 mm], [51.87 mm, -27.41 mm], [61.204 mm, -30.808 mm], [55.496 mm, -46.463 mm], [37.019 mm, -40.026 mm], [17.157 mm, -36.8 mm], [-0.28 mm, -36.8 mm], [-0.28 mm, -27.1 mm], [-0.6 mm, -27.1 mm], [-0.6 mm, -12 mm], [-6.4 mm, -12 mm], [-6.4 mm, -27.1 mm], [-24.234 mm, -27.1 mm], [-25.73 mm, -28.596 mm], [-25.73 mm, -31.8 mm], [-43.284 mm, -31.8 mm], [-44.78 mm, -33.296 mm], [-44.78 mm, -38.8 mm], [-61.43 mm, -38.8 mm]]) }
+  thin = cut(thin_plan, depth: 2 mm)
+  // Clear of the power switch
+  sketch switch_plan on xy(3.2 mm) { room = rect(5 mm, 8.95 mm, center: [51.7 mm, -14.625 mm]) }
+  switch_room = cut(switch_plan, depth: 2 mm)
+
+  sketch key_plan on xy(5 mm) { keys = repeat(rect(key, key), at: [[-15.03 mm, 19.42 mm], [-15.03 mm, 38.47 mm], [-15.03 mm, 0.37 mm], [-53.13 mm, 26.77 mm], [-53.13 mm, -11.33 mm], [-53.13 mm, 7.72 mm], [-53.13 mm, -30.38 mm], [-15.05 mm, -18.66 mm], [4.02 mm, -2.13 mm], [4.02 mm, 16.92 mm], [4.02 mm, 35.97 mm], [-34.08 mm, -23.38 mm], [-34.08 mm, 14.72 mm], [-34.08 mm, 33.77 mm], [-34.08 mm, -4.33 mm], [8.04 mm, -28.51 mm], [23.07 mm, 33.47 mm], [23.07 mm, -4.63 mm], [23.07 mm, 14.42 mm], [42.12 mm, -9.16 mm]]) }
+  key_holes = cut(key_plan, depth: 5 mm)
+  sketch thumb_plan on xy(5 mm) { thumbs = polygon([[37.45 mm, -24.39 mm], [23.52 mm, -22.19 mm], [21.31 mm, -36.11 mm], [35.23 mm, -38.31 mm]]) + polygon([[54.66 mm, -44.84 mm], [59.49 mm, -31.58 mm], [46.24 mm, -26.76 mm], [41.41 mm, -40.02 mm]]) }
+  thumb_holes = cut(thumb_plan, depth: 5 mm)
+
+  // Five ridges that click into the notches of the frame; each starts flush with the edge, so the plate goes in without a step
+  sketch ridge_plan_a on xz(23.36 mm) { ridge = polygon([[-62.53 mm, 3.4 mm], [-63.13 mm, 3.4 mm], [-64.03 mm, 2.5 mm], [-63.53 mm, 2 mm], [-62.53 mm, 2 mm]]) }
+  ridge_a = extrude(ridge_plan_a, 5 mm, down: true)
+  sketch ridge_plan_b on xz(-14.75 mm) { ridge = polygon([[-62.53 mm, 3.4 mm], [-63.13 mm, 3.4 mm], [-64.03 mm, 2.5 mm], [-63.53 mm, 2 mm], [-62.53 mm, 2 mm]]) }
+  ridge_b = extrude(ridge_plan_b, 5 mm, down: true)
+  sketch ridge_plan_c on yz(-12.5 mm) { ridge = polygon([[47.8 mm, 3.4 mm], [48.4 mm, 3.4 mm], [49.3 mm, 2.5 mm], [48.8 mm, 2 mm], [47.8 mm, 2 mm]]) }
+  ridge_c = extrude(ridge_plan_c, 5 mm, down: true)
+  sketch ridge_plan_d on place(origin: [29.838 mm, -40.585 mm, 0], z: [0.9871, -0.1599, 0], x: [-0.1599, -0.9871, 0]) { ridge = polygon([[-0.6 mm, -3.4 mm], [0 mm, -3.4 mm], [0.9 mm, -2.5 mm], [0.4 mm, -2 mm], [-0.6 mm, -2 mm]]) }
+  ridge_d = extrude(ridge_plan_d, 5 mm, down: true)
+  sketch ridge_plan_e on yz(-10.26 mm) { ridge = polygon([[-28.2 mm, 3.4 mm], [-28.8 mm, 3.4 mm], [-29.7 mm, 2.5 mm], [-29.2 mm, 2 mm], [-28.2 mm, 2 mm]]) }
+  ridge_e = extrude(ridge_plan_e, 5 mm, down: true)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+  // The flat top lies on the bed: no support anywhere
+  frame print_bed = place(origin: [0, 0, 3.8 mm], z: [0, 0, 1])
+}
