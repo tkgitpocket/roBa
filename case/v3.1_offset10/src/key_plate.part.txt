@@ -1,0 +1,30 @@
+partdown 3
+part "MX右 スイッチプレート" {
+  material "PLA"
+  color "#b9bdb8"
+  made by print(walls: 3, infill: 40)
+  or made by print, material "PETG"
+
+  param reach: length = 12 mm in 0..15.5 mm "コネクタ側へ延ばす長さ（原本の縁から）"
+  param relief: length = 3 mm in 2..4 mm "延長部の下の逃げ"
+  let edge = 43.54 mm - reach
+
+  // Unmodified MX plate from kumamuk-git/roBa (GPL-3.0)
+  body = import("top_r_plate.step")
+
+  // why: the arc made room for a 34 mm ball; with the 25 mm ball the edge can run straight
+  sketch arc_plan on xy(1.6 mm) { fill = polygon([[-1 mm, -13.4 mm], [24.6 mm, -13.4 mm], [24.6 mm, -11.9 mm], [19 mm, -10.4 mm], [0, -10.2 mm], [-1 mm, -12 mm]]) }
+  arc_fill = extrude(arc_plan, 5 mm)
+  param behind: length = 1.47 mm in 0.2..2 mm "ボールケース奥の隙間を埋める量"
+  // why: closes most of the slot behind the ball case; its edge lines up with the plate's own edge beside the connector
+  sketch slot_plan on xy(1.6 mm) { fill = polygon([[0.2 mm, -12.6 mm], [0.6 mm + behind, -13.4 mm - behind], [29 mm, -13.4 mm - behind], [29 mm, -12.6 mm]]) }
+  slot_fill = extrude(slot_plan, 5 mm)
+
+  // why: closes the gap left by the 10 mm offset board; 10 mm fits the real board, and the ball case leaves room for about 2 mm more
+  sketch reach_plan on xy(1.6 mm + relief) { strip = path([edge, -40.65 mm], line([45 mm, -40.65 mm]), line([45 mm, -14.87 mm]), line([edge - 3 mm, -14.87 mm]), arc([edge, -17.87 mm], through: [edge - 0.879 mm, -15.749 mm])) }
+  reach_strip = extrude(reach_plan, 5 mm - relief)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+  // Top face up: only the hidden underside of the strip needs support
+  frame print_bed = place(origin: [0, 0, 1.6 mm], z: [0, 0, -1])
+}

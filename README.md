@@ -7,6 +7,13 @@ roBaは[keyball](https://github.com/Yowkees/keyball/)に影響を受けたワイ
 + トラックボール搭載
 + 水平ロータリーエンコーダ搭載（v1: evqwgd001, v2以降: [CKW12](https://github.com/kumamuk-git/CKW12/tree/main)）
 
+## このforkについて
+
+1cmオフセット基板と25mmトラックボールに合わせた右ケースを追加しています。
+
++ [ケースの説明](case/v3.1_offset10/README.md)
++ [オリジナルからの変更点](case/v3.1_offset10/CHANGES.md)
+
 ## Where to Buy
 
 [BOOTH](https://kumamuk.booth.pm/)にて組み立てキットが購入可能

@@ -1,0 +1,15 @@
+partdown 3
+part "マイコン（目安）" {
+  // rough: stand-in for the controller, only to show the reset button and the plug
+  material "FR4" (density: 0.00185 g/mm3)
+  color "#3f7d5a"
+  bought
+  sketch board_plan on xy(1.6 mm) { board = rect(17.8 mm, 21 mm, center: [-42.74 mm, 29.7 mm], corner: 1 mm) }
+  board = extrude(board_plan, 1.2 mm)
+  sketch usb_plan on xy(2.8 mm) { usb = rect(9 mm, 7 mm, center: [-42.74 mm, 37.9 mm]) }
+  usb = extrude(usb_plan, 3.2 mm)
+  sketch button_plan on xy(2.8 mm) { button = circle(d: 1.6 mm, center: [-48.53 mm, 38.43 mm]) }
+  button = extrude(button_plan, 0.8 mm)
+  color button.end "#e8c020"
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

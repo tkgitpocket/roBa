@@ -1,0 +1,106 @@
+partdown 3
+part "MX右 ボトム（ねじ）" {
+  material "PLA"
+  color "#8d9aa5"
+  made by print(walls: 3, infill: 25)
+  or made by print, material "PETG"
+
+  param ring_od: length = 57.4 mm in 50..62 mm "リング溝の外径"
+  param ring_id: length = 44 mm in 36..52 mm "リング溝の内径（中央の島）"
+  param ring_x: length = -14 mm in -16 mm..0 "リング溝の中心（左右）"
+  param ring_depth: length = 0.6 mm in 0.4..1.5 mm "リング溝の深さ"
+  param solder_depth: length = 1.6 mm in 0.5..2 mm "ピンヘッダーとはんだの逃げの深さ"
+  param rim_gap: length = 0.4 mm in 0..1 mm "縁と基板のすき間"
+  param drop: length = 1.2 mm in 0..2 mm "底を下げる量（電池の余裕）"
+  let slope = 0.07
+  let floor0 = -7.68 mm - drop * 1.0024
+
+  // Unmodified COROPIT bottom from kumamuk-git/roBa (GPL-3.0)
+  body = import("bottom_r_lp_coropit_1704a8.step")
+  // why: the battery is 5.9 thick plus about 0.5 of tape, so the floor goes down to keep it off the switch sockets
+  lower_floor = offset(body.near([0, 0, -7.68 mm]), by: drop)
+  // Shallow bay for the battery and its tape; flat, so the tape sticks
+  frame inner_floor = place(origin: [0, 0, -6.17 mm], z: [-slope, 0, 1], x: [1, 0, slope])
+  sketch bay_plan on inner_floor { bay = rect(22.7 mm, 64 mm, center: [-37.6 mm, 3.5 mm], corner: 2 mm) }
+  battery_bay = cut(bay_plan, depth: drop - 0.2 mm)
+
+  // why: the original rim touches the circuit board, so solder there lifts the case; the ears set the height instead
+  rim_trim = cut(above: xy(-rim_gap))
+  // why: this bulge runs 1 mm into the front wall of the MX frame
+  sketch bulge_plan on xy(-1.9 mm) { bulge = polygon([[1 mm, -38.3 mm], [10.8 mm, -40.5 mm], [40 mm, -40.5 mm], [40 mm, -46 mm], [1 mm, -46 mm]]) }
+  bulge_trim = cut(bulge_plan, depth: 1.2 mm)
+
+  // why: the ring is moved toward the power switch, at least 3 mm clear of the screw holes
+  frame under = place(origin: [ring_x, 4 mm, slope * ring_x + floor0], z: [slope, 0, -1], x: [1, 0, slope])
+  sketch ring_plan on under { groove = circle(d: ring_od) - circle(d: ring_id) }
+  ring_groove = cut(ring_plan, depth: ring_depth)
+
+  // why: the side flares out to the wall at 45 degrees, so there is no gap beside the screws and it prints without support
+  let screw_x = -55.6 mm
+  sketch flare_plan on xz(20.5 mm) { flare = polygon([[-57.4 mm, -3 mm], [-57.4 mm, -4.7 mm], [-49.1 mm, -13 mm], [-49.6 mm, -11 mm], [-49.9 mm, -9 mm], [-50.1 mm, -8 mm], [-50.6 mm, -6 mm], [-51.5 mm, -4 mm], [-52.3 mm, -3 mm]]) }
+  side_flare = extrude(flare_plan, 50.5 mm, down: true)
+  sketch flare_back on xz(-30 mm) { edge = polygon([[-57.4 mm, -3 mm], [-57.4 mm, -4.7 mm], [-49.1 mm, -13 mm], [-49.6 mm, -11 mm], [-49.9 mm, -9 mm], [-50.1 mm, -8 mm], [-50.6 mm, -6 mm], [-51.5 mm, -4 mm], [-52.3 mm, -3 mm]]) }
+  sketch flare_back_end on xz(-36 mm) { edge = polygon([[-53.25 mm, -3 mm], [-52.15 mm, -5 mm], [-49.55 mm, -13.4 mm], [-49.35 mm, -11 mm], [-49.75 mm, -9 mm], [-49.95 mm, -8 mm], [-50.55 mm, -6 mm], [-51.55 mm, -4 mm], [-52.25 mm, -3 mm]]) }
+  flare_back_end_blend = loft([flare_back, flare_back_end])
+  sketch flare_front on xz(20.5 mm) { edge = polygon([[-57.4 mm, -3 mm], [-57.4 mm, -4.7 mm], [-49.1 mm, -13 mm], [-49.6 mm, -11 mm], [-49.9 mm, -9 mm], [-50.1 mm, -8 mm], [-50.6 mm, -6 mm], [-51.5 mm, -4 mm], [-52.3 mm, -3 mm]]) }
+  sketch flare_front_end on xz(25.5 mm) { edge = polygon([[-53.4 mm, -3 mm], [-51.8 mm, -5 mm], [-50.1 mm, -13 mm], [-49.6 mm, -11 mm], [-49.9 mm, -9 mm], [-50.1 mm, -8 mm], [-50.6 mm, -6 mm], [-51.5 mm, -4 mm], [-52.3 mm, -3 mm]]) }
+  flare_front_blend = loft([flare_front, flare_front_end])
+  // The same flare on the slanted thumb side
+  frame thumb_mid = place(origin: [-61.5 mm, -39.7 mm, 0], z: [-0.34202, 0.93969, 0], x: [-0.93969, -0.34202, 0])
+  frame thumb_a = place(origin: [-61.5 mm - 0.34202 * 4 mm, -39.7 mm + 0.93969 * 4 mm, 0], z: [-0.34202, 0.93969, 0], x: [-0.93969, -0.34202, 0])
+  frame thumb_a_end = place(origin: [-61.5 mm - 0.34202 * 6.3 mm, -39.7 mm + 0.93969 * 6.3 mm, 0], z: [-0.34202, 0.93969, 0], x: [-0.93969, -0.34202, 0])
+  frame thumb_b = place(origin: [-61.5 mm + 0.34202 * 3.5 mm, -39.7 mm - 0.93969 * 3.5 mm, 0], z: [-0.34202, 0.93969, 0], x: [-0.93969, -0.34202, 0])
+  frame thumb_b_end = place(origin: [-61.5 mm + 0.34202 * 6.3 mm, -39.7 mm - 0.93969 * 6.3 mm, 0], z: [-0.34202, 0.93969, 0], x: [-0.93969, -0.34202, 0])
+  sketch thumb_s1 on thumb_a_end { edge = polygon([[-2 mm, -3 mm], [-3.5 mm, -5 mm], [-7.1 mm, -13.4 mm], [-7.2 mm, -11 mm], [-6.9 mm, -9 mm], [-6.4 mm, -8 mm], [-5 mm, -6 mm], [-3.6 mm, -4 mm], [-2.9 mm, -3 mm]]) }
+  sketch thumb_s2 on thumb_a { edge = polygon([[2.25 mm, -3 mm], [2.25 mm, -4.7 mm], [-6.05 mm, -13 mm], [-5.6 mm, -11 mm], [-5.2 mm, -9 mm], [-5 mm, -8 mm], [-4.5 mm, -6 mm], [-3.5 mm, -4 mm], [-2.9 mm, -3 mm]]) }
+  sketch thumb_s3 on thumb_b { edge = polygon([[2.25 mm, -3 mm], [2.25 mm, -4.7 mm], [-6.05 mm, -13 mm], [-5.6 mm, -11 mm], [-5.2 mm, -9 mm], [-5 mm, -8 mm], [-4.5 mm, -6 mm], [-3.5 mm, -4 mm], [-2.9 mm, -3 mm]]) }
+  sketch thumb_s4 on thumb_b_end { edge = polygon([[-2 mm, -3 mm], [-3.5 mm, -5 mm], [-7.1 mm, -13.4 mm], [-7.2 mm, -11 mm], [-6.9 mm, -9 mm], [-6.4 mm, -8 mm], [-5 mm, -6 mm], [-3.6 mm, -4 mm], [-2.9 mm, -3 mm]]) }
+  thumb_flare_a = loft([thumb_s1, thumb_s2])
+  thumb_flare = loft([thumb_s2, thumb_s3])
+  thumb_flare_b = loft([thumb_s3, thumb_s4])
+  // why: the rim needs its 0.4 to 0.5 of play to pass the old latches, so a lip under the front wall hides that gap instead
+  param lip_reach: length = 2 mm in 1..2.4 mm "手前の隙間を隠すひさしの出"
+  sketch lip_right_plan on place(origin: [7.5 mm, -38.49 mm, 0], z: [-1, 0, 0], x: [0, -1, 0]) { edge = polygon([[lip_reach, -3.15 mm], [lip_reach, -3.75 mm], [-3.35 mm, -7.1 mm - lip_reach], [-3.5 mm, -9 mm], [-3.3 mm, -8 mm], [-2.8 mm, -6 mm], [-1.9 mm, -4 mm], [-1.1 mm, -3.15 mm]]) }
+  lip_right = extrude(lip_right_plan, 26.9 mm)
+  sketch lip_middle_plan on place(origin: [-19.17 mm, -38.49 mm, 0], z: [-0.984807753, -0.1736481777, 0], x: [0.1736481777, -0.984807753, 0]) { edge = polygon([[lip_reach, -3.15 mm], [lip_reach, -3.75 mm], [-3.35 mm, -7.1 mm - lip_reach], [-3.5 mm, -9 mm], [-3.3 mm, -8 mm], [-2.8 mm, -6 mm], [-1.9 mm, -4 mm], [-1.1 mm, -3.15 mm]]) }
+  lip_middle = extrude(lip_middle_plan, 19.75 mm)
+  sketch lip_left_plan on place(origin: [-38.4 mm, -41.88 mm, 0], z: [-0.9396926208, -0.3420201433, 0], x: [0.3420201433, -0.9396926208, 0]) { edge = polygon([[lip_reach, -3.15 mm], [lip_reach, -3.75 mm], [-3.35 mm, -7.1 mm - lip_reach], [-3.5 mm, -9 mm], [-3.3 mm, -8 mm], [-2.8 mm, -6 mm], [-1.9 mm, -4 mm], [-1.1 mm, -3.15 mm]]) }
+  lip_left = extrude(lip_left_plan, 19.75 mm)
+  // why: the old sensor holes serve nothing, so they are gone and the underside is flat there
+  sketch old_plan on xy(-2 mm) { old = repeat(circle(d: 4.4 mm), at: [[19.6 mm, -20.6 mm], [19.6 mm, -36.6 mm]]) }
+  old_filled = extrude(old_plan, 7 mm, down: true)
+  frame trim_plane = place(origin: [0, 0, floor0], z: [-slope, 0, 1], x: [1, 0, slope])
+  sketch trim_plan on trim_plane { all = rect(260 mm, 200 mm) }
+  ear_trim = cut(trim_plan, depth: 12 mm)
+  // why: the side now closes the pocket under the power switch cap; the cap reaches 0.13 below the wall, so it needs room to slide
+  sketch cap_plan on xy(-3 mm) { cap_room = rect(3.4 mm, 9.6 mm, center: [-55.2 mm, -14.65 mm]) }
+  cap_room = cut(cap_plan, depth: 0.5 mm)
+  // why: M1.4 x 5 pan head, 2.3 wide; the head sits high in the flare, so a short screwdriver reaches it
+  sketch screw_plan on xy(-2 mm) { screws = repeat(circle(d: 1.6 mm), at: [[screw_x, 26 mm], [-61.92 mm, -39.85 mm]]) }
+  screw_holes = cut(screw_plan, depth: 16 mm)
+  // Pocket for the head, open to the side: no thin wall is left to break
+  sketch head_plan on xy(-4.6 mm) { heads = circle(d: 3 mm, center: [screw_x, 26 mm]) + rect(4 mm, 3 mm, center: [screw_x - 2 mm, 26 mm]) + circle(d: 3 mm, center: [-61.92 mm, -39.85 mm]) + rect(4 mm, 3 mm, center: [-61.92 mm - 1.88 mm, -39.85 mm - 0.684 mm], turn: 20 deg) }
+  screw_heads = cut(head_plan, depth: 12 mm)
+
+  // why: the rim had 0.5 of play sideways, which let a latch slip off; these pads leave about 0.25
+  sketch pad_plan on xy(-2.9 mm) { pads = repeat(rect(1 mm, 4.5 mm), at: [[-53.22 mm, 14.5 mm], [-53.22 mm, -4.5 mm], [62.45 mm, -8 mm], [62.45 mm, 11.5 mm]]) }
+  centering_pads = extrude(pad_plan, 2.2 mm)
+
+  // Rigid tongues along the outer edge, which has no latch in the original
+  sketch tongue_plan on xy(-2.4 mm) { tongues = repeat(rect(2.4 mm, 12 mm), at: [[63.1 mm, -32 mm], [63.1 mm, 3 mm], [63.1 mm, 29 mm]]) }
+  tongues = extrude(tongue_plan, 1.2 mm)
+
+  // why: the black pin header between the solder rows is the tallest part, and it sat over the ridge between two pockets; one pocket now clears it all
+  sketch solder_plan on xy(-2 mm) { rows = rect(16.5 mm, 20 mm, center: [31.75 mm, -28.6 mm], corner: 1 mm) }
+  solder_room = cut(solder_plan, depth: solder_depth)
+
+  // Sensor screws moved with the offset board
+  sketch sensor_plan on xy(0) { new = repeat(circle(d: 1.9 mm), at: [[9.6 mm, -20.6 mm], [9.6 mm, -36.6 mm]]) }
+  sensor_holes = cut(sensor_plan, depth: 12 mm)
+  sketch sensor_head on xy(-3.05 mm) { heads = repeat(circle(d: 4 mm), at: [[9.6 mm, -20.6 mm], [9.6 mm, -36.6 mm]]) }
+  sensor_heads = cut(sensor_head, depth: 10 mm)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame down = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+  frame print_bed = place(origin: [-45 mm, 15 mm, -45 mm * slope + floor0], z: [slope, 0, -1], x: [1, 0, slope])
+}
