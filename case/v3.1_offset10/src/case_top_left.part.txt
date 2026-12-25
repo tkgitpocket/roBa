@@ -1,0 +1,51 @@
+partdown 3
+part "MX左 上フレーム" {
+  material "PLA"
+  color "#d9d5cc"
+  made by print(walls: 3, infill: 20)
+  or made by print, material "PETG"
+
+  param usb_w: length = 13.4 mm in 12..15 mm "USBくぼみの幅"
+  param usb_h: length = 11.6 mm in 11..13 mm "USBくぼみの高さ"
+  let usb_x = 42.5 mm
+  let usb_floor = 4.25 mm - usb_h / 2
+
+  // Unmodified left MX frame from kumamuk-git/roBa (GPL-3.0)
+  body = import("top_l_frame.step")
+
+  // The block over the controller drops from 16 to 9, so the reset is close to the finger
+  sketch low_plan on xy(20 mm) { low = rect(30.05 mm, 40 mm, center: [48.125 mm, 39.45 mm]) }
+  low_corner = cut(low_plan, depth: 11 mm)
+
+  // Seat for the separate cover; the reset button is close to the key side here
+  sketch seat_plan on xy(12 mm) { seat = rect(19.4 mm, 23.8 mm, center: [44.3 mm, 32.85 mm], corner: 0.8 mm) }
+  cover_seat = cut(seat_plan, depth: 4.4 mm)
+  sketch window_plan on xy(12 mm) { window = rect(17.4 mm, 18.8 mm, center: [43.8 mm, 32.05 mm], corner: 0.8 mm) }
+  cover_window = cut(window_plan, depth: 5.6 mm)
+
+  // why: size tried on the right side to grip the magnetic plug; open at the top, and flared so the wall is thin all round
+  sketch usb_plan on xy(30 mm) { room = polygon([[usb_x - usb_w / 2, 42.4 mm], [usb_x + usb_w / 2, 42.4 mm], [usb_x + usb_w / 2 + 4 mm, 50 mm], [usb_x - usb_w / 2 - 4 mm, 50 mm]]) }
+  usb_room = cut(usb_plan, depth: 30 mm - usb_floor)
+
+  // Slots for the three tongues of the bottom
+  sketch slot_plan on xy(-0.9 mm) { slots = repeat(rect(3 mm, 9.6 mm), at: [[-63.55 mm, -23.2 mm], [-63.55 mm, -5.2 mm], [-63.55 mm, 31.2 mm]]) }
+  tongue_slots = cut(slot_plan, depth: 1.8 mm)
+
+  // Pockets and ledges for the two latches of the bottom; u runs outward through the wall
+  sketch latch_low on place(origin: [55 mm, 0, -1.4 mm], z: [0, 0, 1], x: [1, 0, 0]) { mouth = rect(2.1 mm, 6.2 mm, center: [-0.45 mm, 4.65 mm]) }
+  latch_mouth = cut(latch_low, depth: 4 mm)
+  sketch latch_high on place(origin: [55 mm, 0, 0.3 mm], z: [0, 0, 1], x: [1, 0, 0]) { pocket = rect(3.25 mm, 6.2 mm, center: [0.125 mm, 4.65 mm]) }
+  latch_pocket = cut(latch_high, depth: 1.7 mm)
+  sketch thumb_low on place(origin: [61.35 mm, -39.55 mm, -1.4 mm], z: [0, 0, 1], x: [0.93969, -0.34202, 0]) { mouth = rect(2.1 mm, 5.2 mm, center: [-0.45 mm, -5.3 mm]) }
+  thumb_mouth = cut(thumb_low, depth: 4 mm)
+  sketch thumb_high on place(origin: [61.35 mm, -39.55 mm, 0.3 mm], z: [0, 0, 1], x: [0.93969, -0.34202, 0]) { pocket = rect(3.25 mm, 5.2 mm, center: [0.125 mm, -5.3 mm]) }
+  thumb_pocket = cut(thumb_high, depth: 1.7 mm)
+
+  // Small raised dot beside the power switch, on its ON side (toward the USB port)
+  sketch dot_plan on yz(57.15 mm) { dot = circle(d: 1.9 mm, center: [-8.6 mm, 2 mm]) }
+  power_dot = extrude(dot_plan, 0.9 mm, draft: 20 deg)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame down = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, -3 mm], z: [0, 0, -1])
+}

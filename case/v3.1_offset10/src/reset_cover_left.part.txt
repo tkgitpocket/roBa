@@ -1,0 +1,49 @@
+partdown 3
+part "リセットカバー（左用）" {
+  material "PLA"
+  color "#e8641b"
+  made by print(walls: 3, infill: 100, layer: 0.12 mm)
+  or made by print, material "PETG"
+
+  param tongue_t: length = 0.9 mm in 0.6..1.4 mm "板ばねの厚さ"
+  param gap: length = 0.3 mm in 0.1..0.8 mm "ボタンとのすき間"
+  param snap_t: length = 0.9 mm in 0.8..1.4 mm "固定つめの腕の厚さ"
+
+  // Plate that fills the seat, up to the USB notch
+  sketch plate_plan on xy(7.6 mm) { plate = rect(19 mm, 21.2 mm, center: [44.3 mm, 31.75 mm], corner: 0.8 mm) }
+  plate = extrude(plate_plan, 1.4 mm)
+  // why: the controller is not mirrored, so the button lies at the key side; the spring runs along that edge
+  sketch slit_plan on plate.top { slits = rect(0.6 mm, 18.5 mm, center: [43.5 mm, 33.9 mm]) + rect(1 mm, 18.5 mm, center: [34.9 mm, 33.9 mm]) }
+  slits = cut(slit_plan)
+  // Clear of the case above the USB port, so that the end can go down 1 mm
+  sketch relief_plan on xy(8.6 mm) { relief = rect(7.8 mm, 2 mm, center: [39.3 mm, 42.15 mm]) }
+  end_relief = cut(relief_plan, depth: 2 mm)
+  // Thin near the root only, so the pressed end stays stiff
+  sketch thin_plan on xy(9 mm - tongue_t) { thin = rect(7.8 mm, 9 mm, center: [39.3 mm, 29.65 mm]) }
+  thinned = cut(thin_plan, depth: 3 mm)
+  // Pin over the reset button; same length as the right cover, which works
+  sketch post_plan on xy(3.6 mm + gap) { post = circle(d: 2.2 mm, center: [36.77 mm, 38.55 mm]) }
+  post = extrude(post_plan, 4.4 mm - gap)
+  // Fine ring that shows where to press
+  sketch mark_plan on plate.top { mark = circle(d: 5.6 mm, center: [38.4 mm, 37.55 mm]) - circle(d: 4.4 mm, center: [38.4 mm, 37.55 mm]) }
+  press_mark = cut(mark_plan, depth: 0.24 mm)
+
+  // why: the spring takes up the key-side edge, so the two rigid hooks sit at the front and go in first
+  sketch hook_plan on yz(36.5 mm) { hook = polygon([[22.8 mm, 7.8 mm], [23.8 mm, 7.8 mm], [23.8 mm, 5.2 mm], [22 mm, 5.2 mm], [22 mm, 6.4 mm], [22.8 mm, 6.4 mm]]) }
+  hook_key_side = extrude(hook_plan, 5 mm)
+  sketch hook_plan_2 on yz(44.5 mm) { hook = polygon([[22.8 mm, 7.8 mm], [23.8 mm, 7.8 mm], [23.8 mm, 5.2 mm], [22 mm, 5.2 mm], [22 mm, 6.4 mm], [22.8 mm, 6.4 mm]]) }
+  hook_outer = extrude(hook_plan_2, 5 mm)
+
+  // Deep snap arm on the outer side locks under the ledge
+  sketch arm_slot on plate.top { slot = rect(2.6 mm, 16 mm, center: [51.5 mm, 32.75 mm]) }
+  arm_opening = cut(arm_slot)
+  sketch arm_plan on xy(9 mm) { arm = rect(snap_t, 16.8 mm, center: [52.3 mm - snap_t / 2, 31.75 mm]) }
+  snap_arm = extrude(arm_plan, 4.1 mm, down: true)
+  sketch root_plan on xy(7.8 mm) { root = rect(1.9 mm, 1.9 mm, center: [51.15 mm, 24.2 mm]) }
+  arm_root = extrude(root_plan, 2.9 mm, down: true)
+  sketch lock_plan on xz(-40.15 mm) { lock = polygon([[52.1 mm, 6.4 mm], [53.2 mm, 6.4 mm], [53.2 mm, 6 mm], [52.2 mm, 4.9 mm], [52.1 mm, 4.9 mm]]) }
+  snap_lock = extrude(lock_plan, 4.5 mm)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame print_bed = place(plate.top, at: [47 mm, 23 mm])
+}

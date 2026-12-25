@@ -1,5 +1,5 @@
 partdown 3
-assembly "roBa 右ケース（MX・LP）" {
+assembly "roBa ケース（MX左・MX右・LP右）" {
   use top = part("case_top_mx.part")
   use bottom = part("case_bottom_latch.part")
   use key_plate = part("key_plate.part")
@@ -27,4 +27,19 @@ assembly "roBa 右ケース（MX・LP）" {
   joint xiao_joint = fixed(top.base, xiao.base, same_way: true)
   joint ball_joint = fixed(top.base, ball.center, same_way: true)
   joint ring_joint = fixed(bottom.base, metal_ring.base, same_way: true)
+  // The left MX case stands to the left of the right one, as on a desk
+  use left_top = part("case_top_left.part")
+  use left_bottom = part("case_bottom_left.part")
+  use left_plate = part("key_plate_left.part")
+  use left_cover = part("reset_cover_left.part")
+  use left_xiao = part("xiao.part")
+  use left_ring = part("metal_ring_left.part")
+  frame left_place = place(origin: [-150 mm, 0, 0], z: [0, 0, 1])
+  frame left_xiao_place = place(origin: [-64.76 mm, 0.12 mm, 0], z: [0, 0, 1])
+  joint left_stand = fixed(left_place, left_top.base, same_way: true)
+  joint left_open = prismatic(left_top.down, left_bottom.down, limit: 0..30 mm, at: 0, same_way: true)
+  joint left_plate_joint = fixed(left_top.base, left_plate.base, same_way: true)
+  joint left_cover_joint = fixed(left_top.base, left_cover.base, same_way: true)
+  joint left_xiao_joint = fixed(left_xiao_place, left_xiao.base, same_way: true)
+  joint left_ring_joint = fixed(left_bottom.base, left_ring.base, same_way: true)
 }

@@ -41,6 +41,10 @@ part "LP右 上ケース" {
   sketch strip_plan on xy(3.8 mm) { strip = path([edge_x, -41.6 mm], line([46 mm, -41.6 mm]), line([46 mm, -14.87 mm]), line([edge_x - 3 mm, -14.87 mm]), arc([edge_x, -17.87 mm], through: [edge_x - 0.879 mm, -15.749 mm])) }
   connector_strip = extrude(strip_plan, strip_t, down: true)
 
+  // why: the solder of the seven joints stands 0.6 to 1.0 above the board, so the strip is hollowed over that row
+  sketch solder_plan on place(origin: [0, 0, 3.8 mm - strip_t], z: [0, 0, -1], x: [1, 0, 0]) { row = rect(5.6 mm, 21 mm, center: [36.9 mm, 28.6 mm], corner: 1 mm) }
+  solder_room = cut(solder_plan, depth: 0.3 mm)
+
   // Slots for the three tongues of the bottom
   sketch slot_plan on xy(-0.9 mm) { slots = repeat(rect(3 mm, 12.6 mm), at: [[63.4 mm, -32 mm], [63.4 mm, 3 mm], [63.4 mm, 29 mm]]) }
   tongue_slots = cut(slot_plan, depth: 1.8 mm)

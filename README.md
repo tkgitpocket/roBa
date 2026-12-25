@@ -9,7 +9,7 @@ roBaは[keyball](https://github.com/Yowkees/keyball/)に影響を受けたワイ
 
 ## このforkについて
 
-1cmオフセット基板と25mmトラックボールに合わせた右ケースを追加しています。
+1cmオフセット基板と25mmトラックボールに合わせた改造ケース（MX左右・LP右）を追加しています。
 
 + [ケースの説明](case/v3.1_offset10/README.md)
 + [オリジナルからの変更点](case/v3.1_offset10/CHANGES.md)

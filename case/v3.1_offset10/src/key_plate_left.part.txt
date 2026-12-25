@@ -1,0 +1,10 @@
+partdown 3
+part "MX左 スイッチプレート（原本のまま）" {
+  material "PLA"
+  color "#b9bdb8"
+  made by print(walls: 3, infill: 40)
+  or made by print, material "PETG"
+  // Unmodified left MX plate from kumamuk-git/roBa (GPL-3.0)
+  body = import("top_l_plate.step")
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}
