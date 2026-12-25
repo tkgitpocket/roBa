@@ -46,8 +46,13 @@ part "LP右 上ケース" {
   solder_room = cut(solder_plan, depth: 0.3 mm)
 
   // Slots for the three tongues of the bottom
-  sketch slot_plan on xy(-0.9 mm) { slots = repeat(rect(3 mm, 12.6 mm), at: [[63.4 mm, -32 mm], [63.4 mm, 3 mm], [63.4 mm, 29 mm]]) }
-  tongue_slots = cut(slot_plan, depth: 1.8 mm)
+  // why: a 45 degree roof prints without support, which is hard to get out of a slot
+  sketch slot_plan_front on xz(38.3 mm) { slot = polygon([[64.9 mm, -2.7 mm], [64.9 mm, -0.9 mm], [61.9 mm, 2.1 mm], [61.9 mm, -2.7 mm]]) }
+  tongue_slot_front = cut(slot_plan_front, depth: 12.6 mm)
+  sketch slot_plan_middle on xz(3.3 mm) { slot = polygon([[64.9 mm, -2.7 mm], [64.9 mm, -0.9 mm], [61.9 mm, 2.1 mm], [61.9 mm, -2.7 mm]]) }
+  tongue_slot_middle = cut(slot_plan_middle, depth: 12.6 mm)
+  sketch slot_plan_back on xz(-22.7 mm) { slot = polygon([[64.9 mm, -2.7 mm], [64.9 mm, -0.9 mm], [61.9 mm, 2.1 mm], [61.9 mm, -2.7 mm]]) }
+  tongue_slot_back = cut(slot_plan_back, depth: 12.6 mm)
 
   // why: thinner screws in the middle of the wall; the first pilot sat too near the inner face and bulged it
   sketch pilot_plan on xy(1.2 mm) { pilots = repeat(circle(d: pilot_d), at: [[-55.6 mm, 26 mm], [-61.92 mm, -39.85 mm]]) }

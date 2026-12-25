@@ -12,27 +12,30 @@ part "リセットカバー（左用）" {
   // Plate that fills the seat, up to the USB notch
   sketch plate_plan on xy(7.6 mm) { plate = rect(19 mm, 21.2 mm, center: [44.3 mm, 31.75 mm], corner: 0.8 mm) }
   plate = extrude(plate_plan, 1.4 mm)
-  // why: the controller is not mirrored, so the button lies at the key side; the spring runs along that edge
-  sketch slit_plan on plate.top { slits = rect(0.6 mm, 18.5 mm, center: [43.5 mm, 33.9 mm]) + rect(1 mm, 18.5 mm, center: [34.9 mm, 33.9 mm]) }
+  // why: the controller is not mirrored, so the button lies at the key side; the spring runs along that edge, 0.6 clear of the ledge beside it
+  sketch slit_plan on plate.top { slits = rect(0.6 mm, 18.5 mm, center: [42.3 mm, 33.9 mm]) + rect(1.4 mm, 18.5 mm, center: [35 mm, 33.9 mm]) }
   slits = cut(slit_plan)
-  // Clear of the case above the USB port, so that the end can go down 1 mm
-  sketch relief_plan on xy(8.6 mm) { relief = rect(7.8 mm, 2 mm, center: [39.3 mm, 42.15 mm]) }
-  end_relief = cut(relief_plan, depth: 2 mm)
+  // why: the pressed end met the case above the USB port, so the spring now stops short of it
+  sketch end_plan on plate.top { end_gap = rect(8.3 mm, 2 mm, center: [38.45 mm, 42 mm]) }
+  spring_end = cut(end_plan)
   // Thin near the root only, so the pressed end stays stiff
-  sketch thin_plan on xy(9 mm - tongue_t) { thin = rect(7.8 mm, 9 mm, center: [39.3 mm, 29.65 mm]) }
+  sketch thin_plan on xy(9 mm - tongue_t) { thin = rect(6.3 mm, 9 mm, center: [38.85 mm, 29.65 mm]) }
   thinned = cut(thin_plan, depth: 3 mm)
   // Pin over the reset button; same length as the right cover, which works
-  sketch post_plan on xy(3.6 mm + gap) { post = circle(d: 2.2 mm, center: [36.77 mm, 38.55 mm]) }
+  sketch post_plan on xy(3.6 mm + gap) { post = circle(d: 2.2 mm, center: [36.85 mm, 38.55 mm]) }
   post = extrude(post_plan, 4.4 mm - gap)
-  // Fine ring that shows where to press
-  sketch mark_plan on plate.top { mark = circle(d: 5.6 mm, center: [38.4 mm, 37.55 mm]) - circle(d: 4.4 mm, center: [38.4 mm, 37.55 mm]) }
+  // Fine ring that shows where to press, as near the pin as the edge allows
+  sketch mark_plan on plate.top { mark = circle(d: 4.4 mm, center: [38.6 mm, 38.2 mm]) - circle(d: 3.4 mm, center: [38.6 mm, 38.2 mm]) }
   press_mark = cut(mark_plan, depth: 0.24 mm)
 
-  // why: the spring takes up the key-side edge, so the two rigid hooks sit at the front and go in first
-  sketch hook_plan on yz(36.5 mm) { hook = polygon([[22.8 mm, 7.8 mm], [23.8 mm, 7.8 mm], [23.8 mm, 5.2 mm], [22 mm, 5.2 mm], [22 mm, 6.4 mm], [22.8 mm, 6.4 mm]]) }
+  // Two rigid hooks at the front go in first, under the ledge
+  sketch hook_plan on yz(36.5 mm) { hook = polygon([[22.75 mm, 7.8 mm], [23.8 mm, 7.8 mm], [23.8 mm, 5.2 mm], [21.85 mm, 5.2 mm], [21.85 mm, 6.4 mm], [22.75 mm, 6.4 mm]]) }
   hook_key_side = extrude(hook_plan, 5 mm)
-  sketch hook_plan_2 on yz(44.5 mm) { hook = polygon([[22.8 mm, 7.8 mm], [23.8 mm, 7.8 mm], [23.8 mm, 5.2 mm], [22 mm, 5.2 mm], [22 mm, 6.4 mm], [22.8 mm, 6.4 mm]]) }
+  sketch hook_plan_2 on yz(44.5 mm) { hook = polygon([[22.75 mm, 7.8 mm], [23.8 mm, 7.8 mm], [23.8 mm, 5.2 mm], [21.85 mm, 5.2 mm], [21.85 mm, 6.4 mm], [22.75 mm, 6.4 mm]]) }
   hook_outer = extrude(hook_plan_2, 5 mm)
+  // why: nothing stopped the cover from sliding out toward the USB notch, which freed the front hooks; this rib bears on the case there
+  sketch stop_plan on yz(43.2 mm) { stop = polygon([[40.2 mm, 7.8 mm], [41.3 mm, 7.8 mm], [41.3 mm, 6.8 mm], [41 mm, 6.4 mm], [40.2 mm, 6.4 mm]]) }
+  back_stop = extrude(stop_plan, 6.4 mm)
 
   // Deep snap arm on the outer side locks under the ledge
   sketch arm_slot on plate.top { slot = rect(2.6 mm, 16 mm, center: [51.5 mm, 32.75 mm]) }

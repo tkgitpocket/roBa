@@ -28,8 +28,13 @@ part "MX左 上フレーム" {
   usb_room = cut(usb_plan, depth: 30 mm - usb_floor)
 
   // Slots for the three tongues of the bottom
-  sketch slot_plan on xy(-0.9 mm) { slots = repeat(rect(3 mm, 9.6 mm), at: [[-63.55 mm, -23.2 mm], [-63.55 mm, -5.2 mm], [-63.55 mm, 31.2 mm]]) }
-  tongue_slots = cut(slot_plan, depth: 1.8 mm)
+  // why: support stuck in a flat-roofed slot could not be got out; a 45 degree roof prints without any, and the lip below is now about 0.6 thick instead of 0.3
+  sketch slot_plan_front on xz(28.2 mm) { slot = polygon([[-65.05 mm, -2.35 mm], [-65.05 mm, -0.9 mm], [-62.05 mm, 2.1 mm], [-62.05 mm, -2.72 mm], [-63.38 mm, -2.72 mm], [-63.75 mm, -2.35 mm]]) }
+  tongue_slot_front = cut(slot_plan_front, depth: 10 mm)
+  sketch slot_plan_middle on xz(10.2 mm) { slot = polygon([[-65.05 mm, -2.35 mm], [-65.05 mm, -0.9 mm], [-62.05 mm, 2.1 mm], [-62.05 mm, -2.72 mm], [-63.38 mm, -2.72 mm], [-63.75 mm, -2.35 mm]]) }
+  tongue_slot_middle = cut(slot_plan_middle, depth: 10 mm)
+  sketch slot_plan_back on xz(-26.2 mm) { slot = polygon([[-65.05 mm, -2.35 mm], [-65.05 mm, -0.9 mm], [-62.05 mm, 2.1 mm], [-62.05 mm, -2.72 mm], [-63.38 mm, -2.72 mm], [-63.75 mm, -2.35 mm]]) }
+  tongue_slot_back = cut(slot_plan_back, depth: 10 mm)
 
   // Pockets and ledges for the two latches of the bottom; u runs outward through the wall
   sketch latch_low on place(origin: [55 mm, 0, -1.4 mm], z: [0, 0, 1], x: [1, 0, 0]) { mouth = rect(2.1 mm, 6.2 mm, center: [-0.45 mm, 4.65 mm]) }

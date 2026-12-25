@@ -114,8 +114,13 @@ part "MX左 ボトム（ラッチ）" {
   centering_pads = extrude(pad_plan, 2.2 mm)
 
   // Rigid tongues along the outer edge, between the socket tabs
-  sketch tongue_plan on xy(-2.4 mm) { tongues = repeat(rect(2.4 mm, 9 mm), at: [[-63.25 mm, -23.2 mm], [-63.25 mm, -5.2 mm], [-63.25 mm, 31.2 mm]]) }
-  tongues = extrude(tongue_plan, 1.2 mm)
+  // why: flat undersides sagged in the print and jammed; a 45 degree underside carries them, and the sloped tip leads in
+  sketch tongue_plan_front on xz(19 mm) { tongue = polygon([[-62.05 mm, -1.2 mm], [-64.05 mm, -1.2 mm], [-64.45 mm, -1.6 mm], [-64.45 mm, -2.1 mm], [-63.75 mm, -2.1 mm], [-62.9 mm, -2.95 mm], [-62.05 mm, -2.95 mm]]) }
+  tongue_front = extrude(tongue_plan_front, 8.4 mm)
+  sketch tongue_plan_middle on xz(1 mm) { tongue = polygon([[-62.05 mm, -1.2 mm], [-64.05 mm, -1.2 mm], [-64.45 mm, -1.6 mm], [-64.45 mm, -2.1 mm], [-63.75 mm, -2.1 mm], [-62.9 mm, -2.95 mm], [-62.05 mm, -2.95 mm]]) }
+  tongue_middle = extrude(tongue_plan_middle, 8.4 mm)
+  sketch tongue_plan_back on xz(-35.4 mm) { tongue = polygon([[-62.05 mm, -1.2 mm], [-64.05 mm, -1.2 mm], [-64.45 mm, -1.6 mm], [-64.45 mm, -2.1 mm], [-63.75 mm, -2.1 mm], [-62.9 mm, -2.95 mm], [-62.05 mm, -2.95 mm]]) }
+  tongue_back = extrude(tongue_plan_back, 8.4 mm)
 
   frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
   frame down = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
